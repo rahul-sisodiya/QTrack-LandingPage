@@ -18,7 +18,7 @@ try {
   await page.waitForSelector('.render.ready')
   const rail = page.getByRole('navigation', { name: 'Story chapters' })
   const menu = page.getByText('Chapters', { exact: true })
-  assert.equal(await page.locator('.lighting-preview').count(), 0)
+  await page.getByText('Lighting', { exact: true }).waitFor()
   await page.getByText('Take a token on your phone and see when it’s your turn.').waitFor()
   await page.keyboard.press('PageDown')
   await page.waitForFunction(() => window.scrollY > 0)
@@ -60,7 +60,7 @@ try {
       return type.startsWith('webgl') ? null : original.call(this, type, ...options)
     }
   })
-  await fallback.goto(base+'?debug&preview=1')
+  await fallback.goto(base+'?debug')
   await fallback.waitForSelector('.loader', { state: 'hidden' })
   assert.equal(await fallback.locator('canvas').count(), 0)
   await fallback.getByText('Lighting', { exact: true }).click()
@@ -80,5 +80,5 @@ try {
   assert.ok(posterUrl?.endsWith('/night-mobile-finale.jpg'))
   assert.ok((await fallback.request.get(posterUrl)).ok())
   assert.deepEqual(errors, [])
-  console.log('Passed the hero instruction, preview-only lighting, replay, chapter menu, Escape, reverse scrolling, scene playback while stopped, keyboard skip and focus, CTA hrefs, 360–1920px layout, reduced-motion WebGL fallback and runtime request checks.')
+  console.log('Passed the hero instruction, lighting menu, replay, chapter menu, Escape, reverse scrolling, scene playback while stopped, keyboard skip and focus, CTA hrefs, 360–1920px layout, reduced-motion WebGL fallback and runtime request checks.')
 } finally { await browser.close() }

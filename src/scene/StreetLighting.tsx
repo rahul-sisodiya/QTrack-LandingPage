@@ -112,6 +112,29 @@ export function NightLamps({positions,active}:{positions:P[];active:boolean}) {
 }
 
 
+export function ClinicGlow() {
+  const windowGlow = useMemo(() => createFalloff('building'), [])
+  const floorGlow = useMemo(() => createFalloff('disc'), [])
+  useLayoutEffect(() => () => { windowGlow.dispose(); floorGlow.dispose() }, [windowGlow, floorGlow])
+
+  return <group name="clinic-night-glow">
+    {[-3.64,3.94].map((x,index)=><mesh key={x} position={[x,1.95,3.308]}>
+      <planeGeometry args={[index === 0 ? 4.35 : 3.69,1.58]}/>
+      <meshBasicMaterial map={windowGlow} color="#ffce95" transparent depthWrite={false} toneMapped={false} opacity={.58}/>
+    </mesh>)}
+    <mesh position={[.35,1.56,3.363]}>
+      <planeGeometry args={[2.93,2.44]}/>
+      <meshBasicMaterial map={windowGlow} color="#ffdbab" transparent depthWrite={false} toneMapped={false} opacity={.49}/>
+    </mesh>
+    <mesh position={[.35,.29,4.07]} scale={[1.23,1,.61]} geometry={shadowGeometry}>
+      <meshBasicMaterial map={floorGlow} color="#ffd488" transparent depthWrite={false} blending={T.AdditiveBlending} opacity={.37}/>
+    </mesh>
+    <mesh position={[.35,.114,4.65]} scale={[1.55,1,1.17]} geometry={shadowGeometry}>
+      <meshBasicMaterial map={floorGlow} color="#ffbd72" transparent depthWrite={false} blending={T.AdditiveBlending} opacity={.27}/>
+    </mesh>
+  </group>
+}
+
 function beamFalloff() {
   const canvas=document.createElement('canvas')
   canvas.width=canvas.height=128

@@ -4,7 +4,9 @@ import * as T from 'three'
 import { chapters } from '../story/chapters'
 import { markColors, theme } from '../story/theme'
 import { lighting, type DayPart, type Lighting } from '../story/daylight'
-import { CarHeadlights, NightLamps, StreetShadows, lampArmReach, projectShadows, towardRoad, type ShadowCaster } from './StreetLighting'
+import { CarHeadlights, ClinicGlow, NightLamps, StreetShadows, lampArmReach, projectShadows, towardRoad, type ShadowCaster } from './StreetLighting'
+import { Clouds, SkyLight } from './Clouds'
+import { StreetDetails } from './StreetDetails'
 import { WaitingCrowd } from './WaitingCrowd'
 import { street, trafficPhase, laneX } from './streetTraffic'
 import { CrossingSignals } from './CrossingSignals'
@@ -569,7 +571,7 @@ function ClinicRoof() {
       </group>)}
   </ClayBatch></Cutaway>
 }
-function Clinic() {
+function Clinic({ night }: { night: boolean }) {
   return <>
     <ClinicRoof/>
     <ClayBatch><Box p={[0,.1,-.85]} s={[12.6,.2,9.1]} c="#e3eced" r={.23}/>
@@ -586,7 +588,7 @@ function Clinic() {
     <Box p={[5.95,1.74,-2.27]} s={[.16,3.15,5.55]} c="#dce9eb"/>
     <Box p={[0,3.28,-4.9]} s={[12.4,.28,.51]} c="#c5e2e3"/>
     </ClayBatch>
-    <Cutaway windows={clinicFacadeWindows}>
+    <Cutaway key={night ? 'lit' : 'unlit'} windows={clinicFacadeWindows}>
       <ClayBatch>
         <Box p={[0,3.24,3.25]} s={[11.98,.27,.45]} c="#f4fcfa"/>
         <Box p={[.35,3.28,3.55]} s={[3.15,.51,.18]} c={theme.teal}/>
@@ -613,6 +615,7 @@ function Clinic() {
       </mesh>)}
       <mesh position={[5.95,1.88,1.90]}><boxGeometry args={[.024,1.64,2.74]}/><meshStandardMaterial transparent opacity={.24} color="#9bc9d5" depthWrite={false}/></mesh>
       <mesh position={[.35,1.61,3.38]}><boxGeometry args={[2.96,2.48,.024]}/><meshStandardMaterial transparent opacity={.15} color="#aeccd8" depthWrite={false}/></mesh>
+      {night && <ClinicGlow/>}
     </Cutaway>
     <ClayBatch>
     {roomX.map((x,i)=><group key={x} position={[x,0,-3.4]}>
@@ -854,7 +857,7 @@ export default function World({dayPart,reduce,ready,fail}:{dayPart:DayPart;reduc
   return <Canvas camera={{fov:43,near:.09,far:95,position:chapters[0].eye}} dpr={[1,mobile?1.25:1.75]} gl={{alpha:true,antialias:true,powerPreference:'high-performance',toneMapping:T.ACESFilmicToneMapping}} fallback={<span/>}>
     <ScenePlayback reduce={reduce}/>
     <Rig reduce={reduce} ready={ready} fail={fail}/>
-    <Mood daylight={daylight}/><ClayBatch key={dayPart}><City daylight={daylight}/></ClayBatch><StreetShadows casters={casters} daylight={daylight}/><NightLamps positions={lampPositions} active={dayPart==='evening'||dayPart==='night'}/><TreeCanopies reduce={reduce}/><StreetTraffic reduce={reduce} daylight={daylight}/>{dayPart==='night'&&<CarHeadlights reduce={reduce}/>}<CrossingSignals reduce={reduce}/><Ducks reduce={reduce}/><Neighbors reduce={reduce}/><Clinic/><Home reduce={reduce}/>
+    <Mood daylight={daylight}/><Clouds dayPart={dayPart} reduce={reduce}/>{(dayPart==='night'||dayPart==='afternoon')&&<SkyLight body={dayPart==='night'?'moon':'sun'}/>}<ClayBatch key={dayPart}><City daylight={daylight}/></ClayBatch><StreetShadows casters={casters} daylight={daylight}/><NightLamps positions={lampPositions} active={dayPart==='evening'||dayPart==='night'}/><TreeCanopies reduce={reduce}/><StreetDetails reduce={reduce}/><StreetTraffic reduce={reduce} daylight={daylight}/>{dayPart==='night'&&<CarHeadlights reduce={reduce}/>}<CrossingSignals reduce={reduce}/><Ducks reduce={reduce}/><Neighbors reduce={reduce}/><Clinic night={dayPart==='night'}/><Home reduce={reduce}/>
     <Gate from={0} to={1.03}><Q p={[.16,5.08,.6]} reduce={reduce} dark={dayPart==='night'}/></Gate>
     <Gate from={.46} to={3.19}><WaitingCrowd reduce={reduce}/></Gate>
     <Gate from={.46} to={1.91}><Clock reduce={reduce}/><Desk old reduce={reduce}/></Gate>

@@ -68,7 +68,7 @@ The clinic and house façades are closed in exterior shots and fade during their
 
 ## Time of day
 
-The scene opens in Night mode. Open with `?preview=1` to show the Lighting menu for demos. Choose Auto there or open with `?lighting=auto` to select lighting from the visitor's local browser clock. Morning starts at 05:00, afternoon at 11:00, evening at 17:00, and night at 20:00. Each preset sets the sky, key and fill lights, and the direction and softness of projected shadows. Street lamps face the road and light the dusk and night scenes. Moving cars also cast headlight beams at night.
+The scene opens in Night mode. Choose Auto in the Lighting menu or open with `?lighting=auto` to select lighting from the visitor's local browser clock. Morning starts at 05:00, afternoon at 11:00, evening at 17:00, and night at 20:00. Each preset sets the sky, key and fill lights, and the direction and softness of projected shadows. Street lamps face the road and light the dusk and night scenes. Moving cars also cast headlight beams at night.
 
 Add `?lighting=morning`, `?lighting=afternoon`, `?lighting=evening`, or `?lighting=night` to preview a preset directly. Run `node scripts/lighting.mjs` against the dev server to test the Night default and three Auto presets with simulated local times and capture the four scenes.
 

@@ -11,7 +11,6 @@ import LightingPreview, { type LightingMode } from './ui/LightingPreview'
 
 const params = new URLSearchParams(location.search)
 const preview = params.get('lighting')
-const showLightingPreview = params.get('preview') === '1'
 const initialMode: LightingMode = isDayPart(preview) ? preview : preview === 'auto' ? 'auto' : 'night'
 const initialPart = selectDayPart(new Date(), initialMode)
 document.documentElement.dataset.lighting = initialPart
@@ -127,7 +126,7 @@ function App() {
       </details>
       <a className="pill outline" href="/clinic">For clinics</a>
     </header>
-    {showLightingPreview && <LightingPreview mode={lightingMode} select={selectLighting}/>}
+    <LightingPreview mode={lightingMode} select={selectLighting}/>
     <a className="skip" href="#finale" onClick={e => { e.preventDefault(); show('finale') }}>Skip the animation</a>
     <nav className="rail" aria-label="Chapter shortcuts">{chapters.map(({id,label}, i) => <a key={id} href={`#${id}`} aria-label={label} aria-current={i === index ? 'step' : undefined} data-passed={i <= index} onClick={e => { e.preventDefault(); show(id) }}><span className="rail-dot"/><span className="rail-label" aria-hidden="true">{label}</span></a>)}</nav>
     {!ready && !failed && <div className="loader"><QTrackLoader size={84} label="Loading the story" /></div>}
