@@ -1,0 +1,29 @@
+.qt-loader, .qt-overlay {
+  --qt-ink: #111827;
+  --qt-accent: #0EA5A4;
+  --qt-bg: #ffffff;
+  --qt-muted: #8a94a3;
+}
+@media (prefers-color-scheme: dark) {
+  .qt-loader, .qt-overlay { --qt-ink: #f8fafc; --qt-accent: #2dd4bf; --qt-bg: #0b1220; --qt-muted: #7c8796; }
+}
+
+.qt-loader { display: inline-flex; flex-direction: column; align-items: center; gap: 14px; }
+.qt-overlay {
+  position: fixed; inset: 0; z-index: 9999;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--qt-bg);
+}
+
+.qt-spin { transform-origin: 60px 60px; animation: qt-spin 1.6s cubic-bezier(.65, .05, .35, 1) infinite; }
+.qt-plus { transform-origin: 81.3px 81.1px; animation: qt-pulse 1.6s ease-in-out infinite; }
+
+.qt-label { font: 500 13px/1 system-ui, -apple-system, 'Segoe UI', sans-serif; letter-spacing: .12em; color: var(--qt-muted); }
+.qt-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+@keyframes qt-spin  { to { transform: rotate(360deg); } }
+@keyframes qt-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.3); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .qt-spin, .qt-plus { animation: none; }
+}
