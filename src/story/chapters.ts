@@ -1,7 +1,7 @@
 type Point = [number, number, number]
 type Chapter = { id: string; label: string; title: string; copy: string; eye: Point; at: Point; height: number; side: 'left' | 'right' }
 export const chapters: Chapter[] = [
-  { id:'hero', label:'Overview', title:'The waiting room is a crowd. QTrack makes it a line.', copy:'Scroll to see how.', eye:[-20,19,29], at:[0,1.7,0], height:135, side:'left' },
+  { id:'hero', label:'Overview', title:'The waiting room is a crowd. QTrack makes it a line.', copy:'Scroll down to play the story.', eye:[-20,19,29], at:[0,1.7,0], height:135, side:'left' },
   { id:'crowd', label:'The crowd', title:'Everyone waits together, and nobody knows for how long.', copy:'No order, no estimate, no way to step out.', eye:[-4.15,3.32,5.3], at:[-2.25,1.14,.73], height:130, side:'right' },
   { id:'phone', label:'The phone', title:'A token in under a minute.', copy:'Sign in with your phone number and a one-time code. Pick a clinic, pick a doctor, and you are in line.', eye:[-10.9,2.7,7.3], at:[-10,1.6,3.2], height:140, side:'left' },
   { id:'line', label:'The line', title:'Your place in line, live.', copy:'See who is ahead and about how long it will take. Wait at home, in the car, or over a coffee.', eye:[-14,12,15], at:[-2,0.7,1.8], height:135, side:'right' },

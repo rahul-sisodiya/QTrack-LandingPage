@@ -64,7 +64,7 @@ try {
   await fallback.waitForFunction(() => document.querySelector('.chapter.finale.active'))
   const image = await fallback.locator('.poster').evaluate(node => getComputedStyle(node).backgroundImage)
   const posterUrl = image.match(/url\("(.+)"\)/)?.[1]
-  assert.ok(posterUrl?.endsWith('/mobile-finale.jpg'))
+  assert.ok(posterUrl?.endsWith('/night-mobile-finale.jpg'))
   assert.ok((await fallback.request.get(posterUrl)).ok())
   assert.deepEqual(errors, [])
   console.log('Passed the intro button, chapter menu, Escape, reverse scrolling, scene playback while stopped, keyboard skip and focus, CTA hrefs, 360–1920px layout, reduced-motion WebGL fallback and runtime request checks.')

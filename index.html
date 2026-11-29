@@ -1,1 +1,33 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#eaf2f7"><meta name="description" content="Follow a patient through a calmer clinic visit with QTrack."><link rel="icon" href="/brand/qtrack-icon.svg" type="image/svg+xml"><title>QTrack — Skip the wait</title></head><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#152138">
+    <meta name="description" content="Follow a patient through a calmer clinic visit with QTrack.">
+    <link rel="icon" href="/brand/qtrack-icon.svg" type="image/svg+xml">
+    <title>QTrack — Skip the wait</title>
+    <style>
+      body{margin:0}
+      .startup-loader{position:fixed;inset:0;display:grid;place-items:center;background:#152138;color:#dee7f6;font:14px system-ui,sans-serif}
+      .startup-loader>div{display:grid;justify-items:center;gap:8px}
+      .startup-loader svg{animation:startup-spin 1.6s cubic-bezier(.65,.05,.35,1) infinite}
+      @keyframes startup-spin{to{transform:rotate(360deg)}}
+      @media(prefers-reduced-motion:reduce){.startup-loader svg{animation:none}}
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <div class="startup-loader" role="status">
+        <div>
+          <svg width="84" height="84" viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke-linecap="round">
+            <circle cx="60" cy="60" r="30" stroke="#e5edff" stroke-width="7" stroke-dasharray="154 34.5" transform="rotate(77 60 60)"/>
+            <path d="M75.8 81.1H86.8M81.3 75.6V86.6" stroke="#6ad8ca" stroke-width="4.6"/>
+          </svg>
+          <span>Loading the story</span>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

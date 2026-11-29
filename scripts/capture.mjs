@@ -39,7 +39,7 @@ try {
         if (!posters) await page.screenshot({path:`docs/screens/${name}/${index}-${id}-${label}.png`,timeout:30000})
         if (refreshPosters && label === 'middle') {
           const hide = await page.addStyleTag({content:'.top,.veil,.skip,.chapter,.rail,.debug,.poster,.begin,.story-notification,.lighting-preview{opacity:0!important}'})
-          await page.screenshot({path:`public/posters/${name==='mobile'?'mobile-':''}${id}.jpg`,quality:88,timeout:30000})
+          await page.screenshot({path:`public/posters/${process.env.QTRACK_LIGHTING==='night'&&(id==='hero'||id==='finale')?'night-':''}${name==='mobile'?'mobile-':''}${id}.jpg`,quality:88,timeout:30000})
           await hide.evaluate(node=>node.remove())
         }
         const stats=await page.locator('.debug').textContent()

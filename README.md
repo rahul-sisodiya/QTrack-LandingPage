@@ -44,7 +44,7 @@ QTRACK_URL=http://127.0.0.1:5174/ node scripts/capture.mjs --refresh-posters
 QTRACK_URL=http://127.0.0.1:5174/ node scripts/verify.mjs
 ```
 
-The scripts use local Google Chrome on macOS by default. Set `CHROME_PATH` to override the executable. `QTRACK_SOFTWARE_GL=1` enables SwiftShader for screenshot capture. Screenshots in `docs/screens` cover the start, midpoint and end of each chapter at 1440×900 and 390×844. Regenerating posters updates the JPEG backgrounds used during startup and when WebGL is unavailable.
+The scripts use local Google Chrome on macOS by default. Set `CHROME_PATH` to override the executable. `QTRACK_SOFTWARE_GL=1` enables SwiftShader for screenshot capture. Screenshots in `docs/screens` cover the start, midpoint and end of each chapter at 1440×900 and 390×844. Startup displays the animated QTrack loader through the first live 3D frame. Regenerating posters updates the chapter images used when WebGL is unavailable.
 
 ## Verification notes
 

@@ -5,3 +5,8 @@ export const theme = {
   clothes: ['#eab55b', '#678ccc', '#c58084', '#577e71', '#9a83bd', '#82a9bf'],
   skin: ['#e9ad83', '#a76446', '#f0c2a0', '#bc805b'],
 }
+
+export const markColors = {
+  light: { ring: theme.ink, plus: theme.teal },
+  dark: { ring: '#F8FAFC', plus: theme.mint },
+}

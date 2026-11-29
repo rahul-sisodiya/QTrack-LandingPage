@@ -2,7 +2,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from 'react'
 import * as T from 'three'
 import { chapters } from '../story/chapters'
-import { theme } from '../story/theme'
+import { markColors, theme } from '../story/theme'
 import { lighting, type DayPart, type Lighting } from '../story/daylight'
 import { CarHeadlights, NightLamps, StreetShadows, lampArmReach, projectShadows, towardRoad, type ShadowCaster } from './StreetLighting'
 import { WaitingCrowd } from './WaitingCrowd'
@@ -61,6 +61,7 @@ function Rig({reduce,ready,fail}:{reduce:boolean;ready:()=>void;fail:()=>void}) 
   const lastDprChange=useRef(0)
   const look=useMemo(()=>new T.Vector3(),[]), point=useMemo(()=>new T.Vector3(),[]), shift=useMemo(()=>new T.Vector3(),[])
   const pointer=useRef({x:0,y:0}), sway=useRef({x:0,y:0}), metrics=useRef({frames:0,seconds:0})
+  const painted=useRef(false)
   const signal=useRef(ready), failure=useRef(fail)
   signal.current=ready;failure.current=fail
   useEffect(()=>{
@@ -68,10 +69,13 @@ function Rig({reduce,ready,fail}:{reduce:boolean;ready:()=>void;fail:()=>void}) 
     const lost=(e:Event)=>{e.preventDefault();failure.current()}
     window.addEventListener('pointermove',move)
     gl.domElement.addEventListener('webglcontextlost',lost)
-    const id=requestAnimationFrame(()=>signal.current())
-    return ()=>{cancelAnimationFrame(id);window.removeEventListener('pointermove',move);gl.domElement.removeEventListener('webglcontextlost',lost)}
+    return ()=>{window.removeEventListener('pointermove',move);gl.domElement.removeEventListener('webglcontextlost',lost)}
   },[gl])
   useFrame(({size},dt)=>{
+    if (!painted.current && gl.info.render.frame > 0) {
+      painted.current = true
+      signal.current()
+    }
     const t=useStory.getState().time, i=Math.min(7,Math.floor(t)), f=t-i
     // Keep travelling across the section boundary before settling into the next shot.
     const arrival = reduce ? .12 : .24
@@ -132,7 +136,8 @@ const finaleMark = {
   plus: [.715,-.738,0] as P,
 }
 
-function Q({p,reduce,finale=false}:{p:P;reduce:boolean;finale?:boolean}) {
+function Q({p,reduce,dark,finale=false}:{p:P;reduce:boolean;dark:boolean;finale?:boolean}) {
+  const colors=markColors[dark?'dark':'light']
   const ref=useRef<T.Group>(null!)
   useFrame(({clock})=>{
     const t=useStory.getState().time
@@ -144,17 +149,17 @@ function Q({p,reduce,finale=false}:{p:P;reduce:boolean;finale?:boolean}) {
   return <group ref={ref} position={p}>
       <mesh rotation-z={finaleMark.start}>
         <torusGeometry args={[1,4/34,12,64,finaleMark.arc]}/>
-        <meshBasicMaterial color={theme.ink} toneMapped={false} fog={false}/>
+        <meshBasicMaterial color={colors.ring} toneMapped={false} fog={false}/>
       </mesh>
       {[finaleMark.start,finaleMark.start+finaleMark.arc].map(angle=>
         <mesh key={angle} position={[Math.cos(angle),Math.sin(angle),0]}>
           <sphereGeometry args={[4/34,12,10]}/>
-          <meshBasicMaterial color={theme.ink} toneMapped={false} fog={false}/>
+          <meshBasicMaterial color={colors.ring} toneMapped={false} fog={false}/>
         </mesh>)}
       <group position={finaleMark.plus}>
         {[0,Math.PI/2].map(rotation=><mesh key={rotation} rotation-z={rotation}>
           <capsuleGeometry args={[2.5/34,12/34,6,14]}/>
-          <meshBasicMaterial color={theme.teal} toneMapped={false} fog={false}/>
+          <meshBasicMaterial color={colors.plus} toneMapped={false} fog={false}/>
         </mesh>)}
       </group>
   </group>
@@ -845,7 +850,7 @@ export default function World({dayPart,reduce,ready,fail}:{dayPart:DayPart;reduc
     <ScenePlayback reduce={reduce}/>
     <Rig reduce={reduce} ready={ready} fail={fail}/>
     <Mood daylight={daylight}/><ClayBatch key={dayPart}><City daylight={daylight}/></ClayBatch><StreetShadows casters={casters} daylight={daylight}/><NightLamps positions={lampPositions} active={dayPart==='evening'||dayPart==='night'}/><TreeCanopies reduce={reduce}/><StreetTraffic reduce={reduce} daylight={daylight}/>{dayPart==='night'&&<CarHeadlights reduce={reduce}/>}<CrossingSignals reduce={reduce}/><Ducks reduce={reduce}/><Neighbors reduce={reduce}/><Clinic/><Home reduce={reduce}/>
-    <Gate from={0} to={1.03}><Q p={[.16,5.08,.6]} reduce={reduce}/></Gate>
+    <Gate from={0} to={1.03}><Q p={[.16,5.08,.6]} reduce={reduce} dark={dayPart==='night'}/></Gate>
     <Gate from={.46} to={3.19}><WaitingCrowd reduce={reduce}/></Gate>
     <Gate from={.46} to={1.91}><Clock reduce={reduce}/><Desk old reduce={reduce}/></Gate>
     <Gate from={2.96} to={7.14}><Queue reduce={reduce}/></Gate>
@@ -857,18 +862,19 @@ export default function World({dayPart,reduce,ready,fail}:{dayPart:DayPart;reduc
     </group>)}</Gate>
     <Gate from={4.91} to={6.06}><Consultation reduce={reduce}/></Gate>
     <Gate from={5.88} to={7.02}><Privacy reduce={reduce}/></Gate>
-    <Gate from={6.89} to={8.1}><FinalPath/><Q p={finaleMark.position} reduce={reduce} finale/></Gate>
+    <Gate from={6.89} to={8.1}><FinalPath dark={dayPart==='night'}/><Q p={finaleMark.position} reduce={reduce} dark={dayPart==='night'} finale/></Gate>
   </Canvas>
 }
-function FinalPath() {
+function FinalPath({dark}:{dark:boolean}) {
+  const colors=markColors[dark?'dark':'light']
   const ref=useRef<T.InstancedMesh>(null!)
   const object=useMemo(()=>new T.Object3D(),[])
   const point=useMemo(()=>new T.Vector3(),[])
   const destination=useMemo(()=>new T.Vector3(),[])
   const markColor=useMemo(()=>new T.Color(),[])
   const mint=useMemo(()=>new T.Color(theme.mint),[])
-  const ink=useMemo(()=>new T.Color(theme.ink),[])
-  const teal=useMemo(()=>new T.Color(theme.teal),[])
+  const ring=useMemo(()=>new T.Color(colors.ring),[colors.ring])
+  const plus=useMemo(()=>new T.Color(colors.plus),[colors.plus])
   useFrame(()=>{
     if (!ref.current) return
     const f=limit((useStory.getState().time-6.89)*1.68)
@@ -878,7 +884,7 @@ function FinalPath() {
       const x=i===43?finaleMark.plus[0]:Math.cos(angle)
       const y=i===43?finaleMark.plus[1]:Math.sin(angle)
       destination.set(finaleMark.position[0]+x*1.08*Math.cos(finaleMark.yaw),finaleMark.position[1]+y*1.08,finaleMark.position[2]-x*1.08*Math.sin(finaleMark.yaw))
-      ref.current.setColorAt(i,markColor.copy(mint).lerp(i===43?teal:ink,T.MathUtils.smoothstep(f,.46,.92)))
+      ref.current.setColorAt(i,markColor.copy(mint).lerp(i===43?plus:ring,T.MathUtils.smoothstep(f,.46,.92)))
       object.position.copy(point).lerp(destination,T.MathUtils.smootherstep(f,0,1))
       object.scale.setScalar((.08+.027*(i%5===0?1:0))*(1-T.MathUtils.smoothstep(f,.85,1)));object.updateMatrix();ref.current.setMatrixAt(i,object.matrix)
     }

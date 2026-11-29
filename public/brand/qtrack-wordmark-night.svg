@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 120" width="420" height="120" role="img" aria-label="QTrack">
+  <g transform="translate(6,2)">
+    <circle cx="56" cy="56" r="34" fill="none" stroke="#F8FAFC" stroke-width="8" stroke-linecap="round" stroke-dasharray="175 38.6" transform="rotate(77 56 56)"/>
+    <path d="M74.3 79.8H86.3M80.3 73.8V85.8" fill="none" stroke="#2DD4BF" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <text x="128" y="72" font-family="Inter, Helvetica Neue, Segoe UI, Arial, sans-serif" font-size="46" font-weight="500" letter-spacing="1" fill="#F8FAFC">qtrack</text>
+  <text x="130" y="94" font-family="Inter, Helvetica Neue, Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="500" letter-spacing="4.2" fill="#B1BDCB">SKIP THE WAIT</text>
+</svg>

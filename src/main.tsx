@@ -70,13 +70,13 @@ function App() {
   useEffect(() => {
     const listener = () => setReduce(reduced.matches)
     reduced.addEventListener('change', listener)
-    const delay = window.setTimeout(() => {
-      const probe = document.createElement('canvas')
-      const context = new URLSearchParams(location.search).has('poster') ? null : probe.getContext('webgl2')
-      if (context) { context.getExtension('WEBGL_lose_context')?.loseContext(); enable(true) }
-      else fail(true)
-    }, 100)
-    return () => { clearTimeout(delay); reduced.removeEventListener('change', listener) }
+    const probe = document.createElement('canvas')
+    const context = new URLSearchParams(location.search).has('poster') ? null : probe.getContext('webgl2')
+    if (context) {
+      context.getExtension('WEBGL_lose_context')?.loseContext()
+      enable(true)
+    } else fail(true)
+    return () => reduced.removeEventListener('change', listener)
   }, [])
   useEffect(() => { if (track.current) return startStory(track.current, reduce) }, [reduce])
   useEffect(() => {
@@ -85,6 +85,9 @@ function App() {
     document.getElementById('finale-title')?.focus({ preventScroll: true })
   }, [index])
   const chapter = chapters[index]
+  const poster = chapter.id
+  const dedicatedNightPoster = dayPart === 'night' && (poster === 'hero' || poster === 'finale')
+  const posterPrefix = dedicatedNightPoster ? 'night-' : ''
   const show = (id: string) => {
     if (id === 'finale' && index === 7) document.getElementById('finale-title')?.focus({ preventScroll: true })
     else focusFinale.current = id === 'finale'
@@ -95,20 +98,20 @@ function App() {
     }
   }
   return <>
-    <div className={ready && !failed ? "backdrop live" : "backdrop"} aria-hidden="true">
-      <div className="poster" style={{ '--desktop-poster': `url(/posters/${failed ? chapter.id : 'hero'}.jpg)`, '--mobile-poster': `url(/posters/mobile-${failed ? chapter.id : 'hero'}.jpg)` } as CSSProperties} />
+    <div className="backdrop" aria-hidden="true">
+      {failed && <div className={`poster${dedicatedNightPoster ? ' night-poster' : ''}`} style={{ '--desktop-poster': `url(/posters/${posterPrefix}${poster}.jpg)`, '--mobile-poster': `url(/posters/${posterPrefix}mobile-${poster}.jpg)` } as CSSProperties} />}
       <div className={ready && !failed ? 'render ready' : 'render'}>
         {enabled && !failed && <StageBoundary fail={markFailed}><Suspense fallback={null}><Stage dayPart={dayPart} reduce={reduce} ready={markReady} fail={markFailed} /></Suspense></StageBoundary>}
       </div>
       <div className={`veil left ${chapter.side === 'left' ? 'shown' : ''}`} />
       <div className={`veil right ${chapter.side === 'right' ? 'shown' : ''}`} />
     </div>
-    <div className="story-notification" hidden ref={notification} aria-hidden="true">
-      <img src="/posters/mobile-phone.jpg" alt="" />
+    {ready && !failed && <div className="story-notification" hidden ref={notification} aria-hidden="true">
+      <img src="/posters/mobile-phone.jpg" loading="lazy" alt="" />
       <div><img src="/brand/qtrack-icon.svg" alt="" /><strong>Your turn</strong><span>Token A-14</span></div>
-    </div>
+    </div>}
     <header className="top">
-      <a href="#hero" className="wordmark" aria-label="QTrack home" onClick={e => { e.preventDefault(); show('hero') }}><img src={dayPart === 'night' ? "/brand/qtrack-logo-dark.svg" : "/brand/qtrack-logo.svg"} alt="" width="125" height="36"/></a>
+      <a href="#hero" className="wordmark" aria-label="QTrack home" onClick={e => { e.preventDefault(); show('hero') }}><img src={dayPart === 'night' ? "/brand/qtrack-wordmark-night.svg" : "/brand/qtrack-logo.svg"} alt="" width="125" height="36"/></a>
       <details className="chapter-menu" ref={menu} onKeyDown={event => {
         if (event.key === 'Escape' && menu.current?.open) {
           menu.current.open = false
@@ -123,14 +126,17 @@ function App() {
     <LightingPreview mode={lightingMode} select={selectLighting}/>
     <a className="skip" href="#finale" onClick={e => { e.preventDefault(); show('finale') }}>Skip the animation</a>
     <nav className="rail" aria-label="Chapter shortcuts">{chapters.map(({id,label}, i) => <a key={id} href={`#${id}`} aria-label={label} aria-current={i === index ? 'step' : undefined} data-passed={i <= index} onClick={e => { e.preventDefault(); show(id) }}><span className="rail-dot"/><span className="rail-label" aria-hidden="true">{label}</span></a>)}</nav>
-    {!ready && !failed && <div className="loader"><QTrackLoader size={36} label="Loading the story" /></div>}
+    {!ready && !failed && <div className="loader"><QTrackLoader size={84} label="Loading the story" /></div>}
     <main ref={track}>{chapters.map((item, i) => {
       const active = i === index
       const Tag = i === 0 ? 'h1' : 'h2'
       return <section id={item.id} key={item.id} style={{height: `${item.height}svh`}} aria-labelledby={`${item.id}-title`}>
         <div className={`chapter ${item.side} ${active ? 'active' : ''} ${item.id}`}>
           <Tag id={`${item.id}-title`} tabIndex={item.id === 'finale' ? -1 : undefined}>{i === 0 ? <>{item.title.split(' QTrack')[0]}{item.title.includes(' QTrack') && <><br/><em>{item.title.slice(item.title.indexOf(' QTrack')+1)}</em></>}</> : item.title}</Tag>
-          {item.copy && <p>{item.copy}</p>}
+          {item.copy && <p className={i === 0 ? 'scroll-cue' : undefined}>
+            {i === 0 && <span className="scroll-cue-icon" aria-hidden="true">↓</span>}
+            {item.copy}
+          </p>}
           {i === 0 && <a className="begin pill" href="#crowd" onClick={e => { e.preventDefault(); show('crowd') }}>Begin the story <span className="chevron" aria-hidden="true"/></a>}
           {item.id === 'finale' && <><div className="actions"><a className="pill primary" href="/patient">Take a token</a><a className="pill outline" href="/clinic">Register your clinic</a></div><dl>{audiences.map(([who, copy]) => <div key={who}><dt>{who}</dt><dd>{copy}</dd></div>)}</dl></>}
         </div>
