@@ -23,7 +23,6 @@ main{position:relative;pointer-events:none}section>.chapter{position:fixed;top:5
 .rail-label{position:absolute;right:100%;padding:6px 10px;border:1px solid #d1e3df;border-radius:20px;background:#f9fcfdf0;color:#164648;font-size:.75rem;white-space:nowrap;opacity:0;pointer-events:none}
 .rail a:is(:hover,:focus-visible) .rail-label{opacity:1}
 .chapter.active{opacity:var(--chapter-opacity,1)}
-.begin{margin-top:17px;gap:12px;background:#dff2ee;color:#075e5d;border:1px solid #a3ceca}
 .veil.left{background:linear-gradient(90deg,#f4fafb 1%,#f4fafbed 14%,#f4fafb90 33%,transparent 58%)}
 .veil.right{background:linear-gradient(270deg,#f4fafb 1%,#f4fafbed 14%,#f4fafb90 33%,transparent 58%)}
 @media(max-width:760px){
@@ -68,7 +67,6 @@ main{position:relative;pointer-events:none}section>.chapter{position:fixed;top:5
 :root[data-lighting=night] .poster:not(.night-poster){filter:brightness(.62) saturate(.67) hue-rotate(17deg)}
 :root[data-lighting=night] .top{border-color:#384a65}
 :root[data-lighting=night] .outline{background:#263a52;border-color:#839bac;color:#f3f7ff}
-:root[data-lighting=night] .begin{background:#1e444b;border-color:#72b9b2;color:#a4efe3}
 :root[data-lighting=night] .chapter-menu nav{border-color:#64788d}
 :root[data-lighting=night] .chapter-menu summary:hover,
 :root[data-lighting=night] .chapter-menu[open] summary,
@@ -112,3 +110,8 @@ main{position:relative;pointer-events:none}section>.chapter{position:fixed;top:5
 
 .chapter .scroll-cue{display:flex;align-items:center;gap:10px;font-weight:600}
 .scroll-cue-icon{display:grid;place-items:center;flex:none;width:28px;height:28px;border:1px solid color-mix(in srgb,var(--accent-text) 45%,transparent);border-radius:50%;color:var(--accent-text);font-size:17px;line-height:1}
+
+
+.chapter .scroll-cue{margin-top:17px}
+.chapter .replay{display:inline-block;margin-top:18px;min-height:32px;color:var(--accent-text);font-size:.875rem;font-weight:650;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:760px){.chapter .scroll-cue{margin-top:12px}.chapter .replay{margin-top:12px}}

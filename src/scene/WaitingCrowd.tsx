@@ -5,7 +5,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { useStory } from '../store'
 import { theme } from '../story/theme'
-import { Person, type P } from './Clay'
+import { getShadowMaterial, Person, shadowGeometry, type P } from './Clay'
 
 type VisitorLook = {
   skin: string
@@ -69,6 +69,8 @@ const groups: { look: VisitorLook; visitors: Visitor[] }[] = [
     ],
   },
 ]
+
+const visitorCount = groups.reduce((count, group) => count + group.visitors.length, 0)
 
 function visitorGeometry(look: VisitorLook) {
   const sphere = new T.SphereGeometry(1, 14, 10)
@@ -197,6 +199,7 @@ export function WaitingCrowd({reduce}:{reduce:boolean}) {
   const instances=useRef<T.InstancedMesh[]>([])
   const pose=useMemo(()=>new T.Object3D(),[])
   const foreground=useRef<T.Group>(null!)
+  const shadows=useRef<T.InstancedMesh>(null!)
 
   useEffect(()=>()=>{models.forEach(model=>model.dispose());material.dispose()},[material,models])
 
@@ -208,6 +211,7 @@ export function WaitingCrowd({reduce}:{reduce:boolean}) {
       foreground.current.visible=visibility>.035
       foreground.current.scale.setScalar(visibility)
     }
+    let shadowIndex = 0
     groups.forEach(({visitors,look},group)=>{
       const batch=instances.current[group]
       if(!batch)return
@@ -220,13 +224,26 @@ export function WaitingCrowd({reduce}:{reduce:boolean}) {
         pose.scale.set(size*visibility,size*visibility*(1+pulse*.012),size*visibility)
         pose.updateMatrix()
         batch.setMatrixAt(index,pose.matrix)
+        if (shadows.current) {
+          const radius = size * visibility
+          pose.position.set(position[0]+pulse*.009,.307,position[2]+(look.seated?.26:.055)*size)
+          pose.rotation.set(0,heading,0)
+          pose.scale.set(radius*.36,1,radius*(look.seated?.26:.30))
+          pose.updateMatrix()
+          shadows.current.setMatrixAt(shadowIndex++,pose.matrix)
+        }
       })
       batch.instanceMatrix.needsUpdate=true
       batch.computeBoundingSphere()
     })
+    if (shadows.current) {
+      shadows.current.count = shadowIndex
+      shadows.current.instanceMatrix.needsUpdate = true
+    }
   })
 
   return <>
+    <instancedMesh ref={shadows} args={[shadowGeometry,getShadowMaterial(),visitorCount]} frustumCulled={false}/>
     {groups.map(({visitors},index)=><instancedMesh key={index} args={[models[index],material,visitors.length]}
       ref={mesh=>{if(mesh)instances.current[index]=mesh}}/>)}
     <group position={[-2,.28,1.94]}>

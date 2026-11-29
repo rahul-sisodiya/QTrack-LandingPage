@@ -56,7 +56,7 @@ The renderer batches opaque city geometry and instances the waiting-room crowd. 
 
 Wheel and touch input use the browser's native scroll position, with a short GSAP scrub for the camera. React updates the story layout at chapter boundaries. The 3D frame loop handles camera movement, and the text fade updates on its own. Static scenery and sections of each character are batched. Rendering reduces pixel density gradually if a device sustains a low frame rate.
 
-Use **Begin the story**, the **Chapters** menu, or the labeled desktop rail to jump between scenes. The menu supports keyboard navigation and closes with Escape. **Skip the animation** moves focus to the finale.
+Scroll to play the story, or use the **Chapters** menu or labeled desktop rail to jump between scenes. The menu supports keyboard navigation and closes with Escape. **Skip the animation** moves focus to the finale, and **Replay the story** returns focus to the opening.
 
 Run `QTRACK_URL=http://127.0.0.1:5174/ node scripts/benchmark.mjs` for a continuous ten-second scroll at each reference viewport. It reports average FPS and 95th-percentile frame time on the machine running Chrome.
 
@@ -68,7 +68,7 @@ The clinic and house façades are closed in exterior shots and fade during their
 
 ## Time of day
 
-The scene opens in Night mode. Choose Auto in the Lighting menu or open with `?lighting=auto` to select lighting from the visitor's local browser clock. Morning starts at 05:00, afternoon at 11:00, evening at 17:00, and night at 20:00. Each preset sets the sky, key and fill lights, and the direction and softness of projected shadows. Street lamps face the road and light the dusk and night scenes. Moving cars also cast headlight beams at night.
+The scene opens in Night mode. Open with `?preview=1` to show the Lighting menu for demos. Choose Auto there or open with `?lighting=auto` to select lighting from the visitor's local browser clock. Morning starts at 05:00, afternoon at 11:00, evening at 17:00, and night at 20:00. Each preset sets the sky, key and fill lights, and the direction and softness of projected shadows. Street lamps face the road and light the dusk and night scenes. Moving cars also cast headlight beams at night.
 
 Add `?lighting=morning`, `?lighting=afternoon`, `?lighting=evening`, or `?lighting=night` to preview a preset directly. Run `node scripts/lighting.mjs` against the dev server to test the Night default and three Auto presets with simulated local times and capture the four scenes.
 

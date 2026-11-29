@@ -21,7 +21,7 @@ try {
     if (process.env.QTRACK_LIGHTING) url.searchParams.set('lighting', process.env.QTRACK_LIGHTING)
     await page.goto(url.href)
     await page.waitForSelector('.render.ready',{timeout:30000})
-    if(posters) await page.addStyleTag({content:'.top,.veil,.skip,.chapter,.rail,.debug,.poster,.begin,.story-notification,.lighting-preview{opacity:0!important}'})
+    if(posters) await page.addStyleTag({content:'.top,.veil,.skip,.chapter,.rail,.debug,.poster,.story-notification,.lighting-preview{opacity:0!important}'})
     else await page.addStyleTag({content:'.debug{opacity:0}'})
     if (refreshPosters) await mkdir('public/posters',{recursive:true})
     await mkdir(`docs/screens/${name}`,{recursive:true})
@@ -38,7 +38,7 @@ try {
         await page.waitForTimeout(initial?175:500)
         if (!posters) await page.screenshot({path:`docs/screens/${name}/${index}-${id}-${label}.png`,timeout:30000})
         if (refreshPosters && label === 'middle') {
-          const hide = await page.addStyleTag({content:'.top,.veil,.skip,.chapter,.rail,.debug,.poster,.begin,.story-notification,.lighting-preview{opacity:0!important}'})
+          const hide = await page.addStyleTag({content:'.top,.veil,.skip,.chapter,.rail,.debug,.poster,.story-notification,.lighting-preview{opacity:0!important}'})
           await page.screenshot({path:`public/posters/${process.env.QTRACK_LIGHTING==='night'&&(id==='hero'||id==='finale')?'night-':''}${name==='mobile'?'mobile-':''}${id}.jpg`,quality:88,timeout:30000})
           await hide.evaluate(node=>node.remove())
         }

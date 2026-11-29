@@ -428,6 +428,7 @@ const casters:ShadowCaster[]=[
   {position:[11,.111,-4.3],width:3.45,depth:2.85,height:2.65},
   {position:[-11,.111,-4.3],width:3.45,depth:2.85,height:2.65},
   ...trees.map(([x,,z])=>({position:[x,.112,z] as P,width:1.12,depth:1.1,height:1.6,rounded:true})),
+  ...lampPositions.map(([x,,z])=>({position:[x,.113,z] as P,width:.14,depth:.13,height:1.68,rounded:true})),
 ]
 const treeSize=(index:number)=>.68+index%3*.17
 function sidewalkRoute(z:number):P[] {
@@ -616,6 +617,7 @@ function Clinic() {
     <ClayBatch>
     {roomX.map((x,i)=><group key={x} position={[x,0,-3.4]}>
       <Box p={[0,.32,0]} s={[2.34,.085,2.95]} c={i%2?'#d4e9ed':'#d5e8dc'}/>
+      <Blob p={[.16,.369,.13]} s={[.72,1,.42]}/>
       <Box p={[-1.21,1.12,0]} s={[.07,1.65,2.89]} c="#cee8e7"/>
       <Box p={[0,2.69,1.43]} s={[2.46,.10,.1]} c="#acd4d8"/>
       <mesh position={[.85,1.53,1.42]}><boxGeometry args={[.62,2.21,.035]}/><meshStandardMaterial color={theme.glass} transparent opacity={.26} depthWrite={false}/></mesh>
@@ -629,6 +631,7 @@ function Clinic() {
 }
 function Sofa({p,yaw=0,c}:{p:P;yaw?:number;c:string}) {
   return <group position={p} rotation-y={yaw}>
+    <Blob p={[0,.017,.061]} s={[.78,1,.42]}/>
     <ClayBatch><Box p={[0,.24,0]} s={[1.44,.38,.76]} c={c} r={.12}/>
     <Box p={[0,.52,-.32]} s={[1.46,.63,.18]} c={c} r={.09}/>
     {[-1,1].map(x=><group key={x}>
@@ -654,6 +657,7 @@ function Desk({reduce,old=false}:{reduce:boolean;old?:boolean}) {
   const print=useRef<T.Group>(null!)
   useFrame(()=>{if(print.current)print.current.position.z=.24+limit((useStory.getState().actionTime-4.19)*3.2)*.69})
   return <group position={[2.12,.31,.37]}>
+    <Blob p={[.03,.006,.11]} s={[1.44,1,.57]}/>
     <Box p={[0,.48,0]} s={[2.65,.87,.95]} c={old?'#d9c5a8':'#c3dedc'} r={.14}/>
     <Box p={[0,.97,0]} s={[2.8,.11,1.08]} c="#f5f6e8"/>
     <Person role="receptionist" p={[.4,.14,-.72]} c={old?'#a58bb4':theme.blue} motion={old?'wave':'hand'} seated reduce={reduce} variant={1}/>
@@ -689,6 +693,7 @@ function Home({reduce}:{reduce:boolean}) {
       <Box p={[1.69,.762,-.55]} s={[.21,.061,.24]} c="#78a49f" r={.02}/>
     </ClayBatch>
     <HomeFacade/>
+    <Blob p={[1.68,.268,-.49]} s={[.29,1,.33]}/>
     <Sofa p={[-.37,.27,-.55]} c="#cd9d78"/>
     <Box p={[.23,.267,.77]} s={[2.5,.04,1.35]} c="#eed3af"/>
     <Person p={[-.39,.59,-.45]} c={theme.clothes[0]} motion="phone" seated variant={1} reduce={reduce}/>
